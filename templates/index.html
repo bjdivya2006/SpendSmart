@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpendSmart — Student Finance Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="app-shell">
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark">₹</div>
+    <div>
+      <strong>SpendSmart</strong>
+      <span>Student Finance</span>
+    </div>
+  </div>
+
+  <div class="nav-label">WORKSPACE</div>
+
+  <nav>
+    <button class="nav-item active" data-section="dashboard">
+      <span class="nav-symbol">⌂</span>
+      <span>Dashboard</span>
+    </button>
+
+    <button class="nav-item" data-section="transactions">
+      <span class="nav-symbol">↗</span>
+      <span>Transactions</span>
+    </button>
+
+    <button class="nav-item" data-section="history">
+      <span class="nav-symbol">▦</span>
+      <span>History</span>
+    </button>
+
+    <button class="nav-item" data-section="analytics">
+      <span class="nav-symbol">◔</span>
+      <span>Analytics</span>
+    </button>
+
+    <button class="nav-item" data-section="planner">
+      <span class="nav-symbol">✦</span>
+      <span>Money tools</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="mini-card">
+      <span class="mini-emoji">💡</span>
+      <div>
+        <b>Smart habit</b>
+        <p>Track small expenses before they become big ones.</p>
+      </div>
+    </div>
+
+    <button class="ghost-btn" id="demoBtn">✨ Load demo data</button>
+    <button class="ghost-btn danger-text" id="resetBtn">↺ Reset my data</button>
+
+    <div class="sidebar-user">
+      <div class="avatar">{{ full_name[:1]|upper }}</div>
+      <div class="user-meta">
+        <b>{{ full_name }}</b>
+        <span>@{{ username }}</span>
+      </div>
+      <form method="post" action="{{ url_for('logout') }}">
+        <button type="submit" class="logout-btn" title="Sign out" aria-label="Sign out">⇥</button>
+      </form>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <button class="mobile-menu" id="menuBtn">☰</button>
+
+  <div>
+    <p class="eyebrow">PERSONAL FINANCE</p>
+    <h1 id="pageTitle">Student Budget Dashboard</h1>
+  </div>
+
+  <div class="top-actions">
+    <div class="today-pill">
+      ● <span id="todayText"></span>
+    </div>
+
+    <button class="secondary-btn notification-shortcut" id="notificationsBtn" type="button" aria-label="View smart notifications">
+      🔔 <span id="notificationCount">0</span>
+    </button>
+
+    <button class="primary-btn" id="addTopBtn">＋ Add expense</button>
+
+    <form method="post" action="{{ url_for('logout') }}">
+      <button type="submit" class="top-logout-btn">⇥ Logout</button>
+    </form>
+  </div>
+</header>
+
+<section id="dashboard" class="page-section active-section">
+
+  <div class="hero">
+    <div>
+      <span class="hero-tag">SMART MONEY, SIMPLE HABITS</span>
+      <h2>Take control of your money.</h2>
+      <p>See where your money goes, stay within your student budget, and build better saving habits.</p>
+    </div>
+    <div class="hero-orb">₹</div>
+  </div>
+
+  <div class="kpi-grid">
+    <article class="kpi-card">
+      <div class="kpi-icon purple">◫</div>
+      <div>
+        <span>Monthly budget</span>
+        <strong id="budgetValue">₹0</strong>
+        <small id="budgetHint">Set your target</small>
+      </div>
+      <button class="edit-link" id="budgetBtn">Edit</button>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-icon red">↗</div>
+      <div>
+        <span>Spent this month</span>
+        <strong id="spentValue">₹0</strong>
+        <small id="spentHint">0% of budget</small>
+      </div>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-icon green">✓</div>
+      <div>
+        <span>Remaining</span>
+        <strong id="remainingValue">₹0</strong>
+        <small id="remainingHint">Available to spend</small>
+      </div>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-icon blue">★</div>
+      <div>
+        <span>Financial health</span>
+        <strong id="healthValue">100/100</strong>
+        <small id="healthHint">Excellent start</small>
+      </div>
+    </article>
+  </div>
+
+  <div class="content-grid">
+    <article class="panel trend-panel">
+      <div class="panel-head">
+        <div>
+          <h3>Spending trend</h3>
+          <p>Daily spending over the last 14 days</p>
+        </div>
+        <span class="panel-badge">LIVE</span>
+      </div>
+      <div class="chart-wrap" id="trendChart"></div>
+    </article>
+
+    <article class="panel budget-panel">
+      <div class="panel-head">
+        <div>
+          <h3>Budget progress</h3>
+          <p>Current month</p>
+        </div>
+        <span id="budgetPercent">0%</span>
+      </div>
+
+      <div class="progress-ring" id="progressRing">
+        <div>
+          <strong id="ringValue">0%</strong>
+          <span>used</span>
+        </div>
+      </div>
+
+      <div class="budget-line">
+        <span>Spent</span>
+        <b id="ringSpent">₹0</b>
+      </div>
+
+      <div class="budget-line">
+        <span>Remaining</span>
+        <b id="ringRemaining">₹0</b>
+      </div>
+
+      <button class="secondary-btn full" id="budgetBtn2">Manage budget →</button>
+    </article>
+  </div>
+
+  <div class="content-grid lower">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Spending by category</h3>
+          <p>Where your money is going</p>
+        </div>
+        <button class="text-btn" data-section-target="analytics">View all →</button>
+      </div>
+      <div class="category-chart" id="categoryChart"></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Smart insight</h3>
+          <p>Based on your current spending</p>
+        </div>
+        <span class="spark">✦</span>
+      </div>
+
+      <div class="insight-box" id="insightBox"></div>
+
+      <div class="goal-row">
+        🎓
+        <div>
+          <b>Student-first spending</b>
+          <p>Prioritize college, skills and essentials before wants.</p>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <article class="panel recent-panel">
+    <div class="panel-head">
+      <div>
+        <h3>Recent transactions</h3>
+        <p>Your latest recorded expenses</p>
+      </div>
+      <button class="text-btn" data-section-target="transactions">See all →</button>
+    </div>
+    <div id="recentList"></div>
+  </article>
+
+</section>
+
+<section id="transactions" class="page-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">MONEY ACTIVITY</p>
+      <h2>Transactions</h2>
+      <p>Review and remove your most recent expenses.</p>
+    </div>
+    <button class="primary-btn" id="addPageBtn">＋ Add expense</button>
+  </div>
+
+  <article class="panel">
+    <div class="transaction-toolbar">
+      <input id="searchInput" class="search" placeholder="🔎  Search transactions...">
+      <select id="filterCategory">
+        <option value="all">All categories</option>
+      </select>
+    </div>
+    <div id="allTransactions"></div>
+  </article>
+</section>
+
+<section id="history" class="page-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">YOUR MONEY TIMELINE</p>
+      <h2>Transaction history</h2>
+      <p>Explore expenses by day, month, year or all time.</p>
+    </div>
+  </div>
+
+  <article class="panel history-panel">
+    <div class="history-filters">
+      <label>
+        View by
+        <select id="historyPeriod">
+          <option value="day">Daily</option>
+          <option value="month" selected>Monthly</option>
+          <option value="year">Yearly</option>
+          <option value="all">All time</option>
+        </select>
+      </label>
+
+      <label id="dayFilterWrap" class="date-filter">
+        Choose day
+        <input type="date" id="historyDay">
+      </label>
+
+      <label id="monthFilterWrap" class="date-filter">
+        Choose month
+        <input type="month" id="historyMonth">
+      </label>
+
+      <label id="yearFilterWrap" class="date-filter">
+        Choose year
+        <input type="number" id="historyYear" min="1900" max="2200" step="1">
+      </label>
+    </div>
+
+    <div class="history-stats">
+      <div><span>Total spent</span><strong id="historyTotal">₹0</strong></div>
+      <div><span>Transactions</span><strong id="historyCount">0</strong></div>
+      <div><span>Selected period</span><strong id="historyLabel">This month</strong></div>
+    </div>
+
+    <div class="history-breakdown">
+      <h3>Category summary</h3>
+      <div id="historyCategories"></div>
+    </div>
+
+    <div class="history-list-head">
+      <h3 id="historyHeading">Monthly transactions</h3>
+      <span id="historyRowsCount">0 records</span>
+    </div>
+
+    <div id="historyList"></div>
+  </article>
+</section>
+
+<section id="analytics" class="page-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">VISUAL INSIGHTS</p>
+      <h2>Analytics</h2>
+      <p>Understand patterns in your monthly spending.</p>
+    </div>
+  </div>
+
+  <div class="analytics-grid">
+    <article class="panel">
+      <div class="panel-head">
+        <div><h3>Category breakdown</h3><p>Current month</p></div>
+      </div>
+      <div id="analyticsCategories"></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div><h3>Quick metrics</h3><p>Useful numbers at a glance</p></div>
+      </div>
+      <div id="metrics"></div>
+    </article>
+  </div>
+
+  <article class="panel custom-history-panel">
+    <div class="panel-head">
+      <div>
+        <h3>Your saved “Other” expense names</h3>
+        <p>Names you have entered are remembered for future expenses.</p>
+      </div>
+    </div>
+    <div id="savedOtherNames" class="saved-name-chips"></div>
+  </article>
+</section>
+
+<section id="planner" class="page-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">PLAN • SAVE • STAY ON TRACK</p>
+      <h2>Student money tools</h2>
+      <p>Manage income, savings, budgets, bills and semester spending in one place.</p>
+    </div>
+    <div class="planner-report-actions">
+      <a class="secondary-btn" href="{{ url_for('api_report_pdf') }}">↓ PDF report</a>
+      <a class="secondary-btn" href="{{ url_for('api_report_excel') }}">↓ Excel report</a>
+    </div>
+  </div>
+
+  <div class="planner-grid">
+
+    <article class="panel planner-card">
+      <div class="panel-head">
+        <div><h3>🔁 Recurring expense tracker</h3><p>Track monthly rent, subscriptions and regular payments</p></div>
+      </div>
+      <form id="recurringForm" class="planner-form">
+        <label>Expense name<input id="recurringTitle" maxlength="100" required placeholder="Hostel fee, phone plan, rent"></label>
+        <div class="form-two">
+          <label>Amount (₹)<input id="recurringAmount" type="number" min="0.01" step="0.01" required></label>
+          <label>Category<select id="recurringCategory" required>
+            <option value="food">Food & Dining</option><option value="travel">Travel</option>
+            <option value="college">College</option><option value="groceries">Groceries</option>
+            <option value="shopping">Shopping</option><option value="health">Health</option>
+            <option value="entertainment">Entertainment</option><option value="subscriptions" selected>Subscriptions</option>
+            <option value="fitness">Fitness</option><option value="other">Other</option>
+          </select></label>
+        </div>
+        <div class="form-two">
+          <label>Due day each month<input id="recurringDueDay" type="number" min="1" max="28" value="5" required></label>
+          <label>Note (optional)<input id="recurringNote" maxlength="120" placeholder="Optional details"></label>
+        </div>
+        <button class="primary-btn full" type="submit">＋ Add recurring expense</button>
+      </form>
+      <div id="recurringList" class="planner-list"></div>
+      <p class="planner-note">Recurring expenses are not charged automatically. Use “Record this month” after you pay to add them to your transactions once per month.</p>
+    </article>
+
+    <article class="panel planner-card">
+      <div class="panel-head">
+        <div><h3>💚 Financial health score</h3><p>A simple score based on your recorded money habits</p></div>
+      </div>
+      <div class="health-score-display">
+        <strong id="healthScoreValue">—/100</strong>
+        <div class="planner-progress"><span id="healthScoreBar" style="width:0%"></span></div>
+        <span id="healthScoreLabel" class="planner-note">Add income, budget and savings records to calculate your score.</span>
+      </div>
+      <div id="healthScoreDetails" class="health-score-details"></div>
+      <p class="planner-note">This is an educational indicator based on SpendSmart records, not a credit score or financial assessment.</p>
+    </article>
+
+    <article class="panel planner-card" id="notificationPanel">
+      <div class="panel-head">
+        <div><h3>🔔 Smart notifications</h3><p>Upcoming bills, budget alerts and savings milestones</p></div>
+        <button class="mini-action" id="refreshNotifications" type="button">Refresh</button>
+      </div>
+      <div class="notification-actions">
+        <button class="secondary-btn" id="enableBrowserNotifications" type="button">Enable browser alerts</button>
+        <span id="notificationPermission" class="planner-note">In-app alerts are always available while you use SpendSmart.</span>
+      </div>
+      <div id="notificationList" class="notification-list"></div>
+    </article>
+
+    <article class="panel planner-card">
+      <div class="panel-head">
+        <div><h3>📥 Import expenses</h3><p>Upload an existing CSV or Excel (.xlsx) expense sheet</p></div>
+      </div>
+      <form id="importForm" class="planner-form">
+        <label>Choose CSV or Excel file<input id="importFile" type="file" accept=".csv,.xlsx" required></label>
+        <button class="primary-btn full" type="submit">Import expenses</button>
+      </form>
+      <div id="importStatus" class="import-status" aria-live="polite">Use the sample template to match the required column names.</div>
+      <a class="text-btn import-template" href="{{ url_for('static', filename='expense_import_template.csv') }}" download>↓ Download sample CSV template</a>
+      <p class="planner-note">Required columns: Date, Category, Amount. Optional: Note, Other Name. Supported dates: YYYY-MM-DD, DD-MM-YYYY or DD/MM/YYYY. Maximum file size: 5 MB.</p>
+    </article>
+
+    <article class="panel planner-card">
+      <div class="panel-head"><div><h3>💰 Income tracker</h3><p>Record money you receive each month</p></div></div>
+      <form id="incomeForm" class="planner-form">
+        <label>Amount (₹)<input id="incomeAmount" type="number" min="0.01" step="0.01" required placeholder="e.g. 5000"></label>
+        <label>Source<input id="incomeSource" maxlength="80" required placeholder="Scholarship, allowance, part-time job"></label>
+        <label>Date<input id="incomeDate" type="date" required></label>
+        <label>Note (optional)<input id="incomeNote" maxlength="160" placeholder="Additional details"></label>
+        <button class="primary-btn full" type="submit">＋ Add income</button>
+      </form>
+      <div class="planner-total" id="incomeTotal">This month: ₹0</div>
+      <div id="incomeEntries" class="planner-list"></div>
+    </article>
+
+    <article class="panel planner-card">
+      <div class="panel-head"><div><h3>🎯 Savings goals</h3><p>Set a target and update your progress</p></div></div>
+      <form id="goalForm" class="planner-form">
+        <label>Goal name<input id="goalName" maxlength="80" required placeholder="Laptop, course, emergency fund"></label>
+        <div class="form-two">
+          <label>Target (₹)<input id="goalTarget" type="number" min="1" step="0.01" required></label>
+          <label>Already saved (₹)<input id="goalSaved" type="number" min="0" step="0.01" value="0"></label>
+        </div>
+        <label>Target date (optional)<input id="goalDeadline" type="date"></label>
+        <button class="primary-btn full" type="submit">＋ Create savings goal</button>
+      </form>
+      <div id="savingsGoals" class="planner-list"></div>
+    </article>
+
+    <article class="panel planner-card">
+      <div class="panel-head"><div><h3>📊 Category-wise budget</h3><p>Set a monthly limit for each expense category</p></div></div>
+      <form id="categoryBudgetForm" class="planner-form">
+        <label>Category<select id="budgetCategory" required>
+          <option value="food">Food & Dining</option><option value="travel">Travel</option>
+          <option value="college">College</option><option value="groceries">Groceries</option>
+          <option value="shopping">Shopping</option><option value="health">Health</option>
+          <option value="entertainment">Entertainment</option><option value="subscriptions">Subscriptions</option>
+          <option value="fitness">Fitness</option><option value="other">Other</option>
+        </select></label>
+        <div class="form-two">
+          <label>Monthly limit (₹)<input id="categoryBudgetAmount" type="number" min="1" step="0.01" required></label>
+          <label>Month<input id="categoryBudgetMonth" type="month" required></label>
+        </div>
+        <button class="primary-btn full" type="submit">Save category budget</button>
+      </form>
+      <div id="categoryBudgetList" class="planner-list"></div>
+    </article>
+
+    <article class="panel planner-card">
+      <div class="panel-head"><div><h3>🔔 College fee & bill reminders</h3><p>Keep due dates visible and mark bills paid</p></div></div>
+      <form id="reminderForm" class="planner-form">
+        <label>Reminder title<input id="reminderTitle" maxlength="100" required placeholder="College fee, hostel, internet bill"></label>
+        <div class="form-two">
+          <label>Amount (₹)<input id="reminderAmount" type="number" min="0" step="0.01" value="0"></label>
+          <label>Due date<input id="reminderDate" type="date" required></label>
+        </div>
+        <button class="primary-btn full" type="submit">＋ Add reminder</button>
+      </form>
+      <div id="reminderList" class="planner-list"></div>
+    </article>
+
+    <article class="panel planner-card">
+      <div class="panel-head"><div><h3>⚖️ 50 / 30 / 20 budget rule</h3><p>Compare your income with needs, wants and savings</p></div></div>
+      <p class="planner-note">Needs: 50% · Wants: 30% · Savings: 20%. This estimate uses the categories you record and your income for the current month.</p>
+      <div id="fiftyRule" class="rule-list"></div>
+    </article>
+
+    <article class="panel planner-card">
+      <div class="panel-head"><div><h3>📅 Daily spending limit</h3><p>Choose a daily amount to help control small purchases</p></div></div>
+      <form id="dailyLimitForm" class="planner-form">
+        <label>Daily limit (₹)<input id="dailyLimit" type="number" min="0" step="0.01" required placeholder="e.g. 250"></label>
+        <button class="primary-btn full" type="submit">Save daily limit</button>
+      </form>
+      <div id="dailyLimitStatus" class="planner-note"></div>
+    </article>
+
+    <article class="panel planner-card">
+      <div class="panel-head"><div><h3>🎓 Semester expense tracker</h3><p>See total expenses across your semester dates</p></div></div>
+      <form id="semesterForm" class="planner-form">
+        <label>Semester name<input id="semesterName" maxlength="80" required value="Current semester"></label>
+        <div class="form-two">
+          <label>Start date<input id="semesterStart" type="date" required></label>
+          <label>End date<input id="semesterEnd" type="date" required></label>
+        </div>
+        <button class="primary-btn full" type="submit">Save semester</button>
+      </form>
+      <div id="semesterSummary" class="planner-total">Set your semester dates to start tracking.</div>
+    </article>
+
+    <article class="panel planner-card">
+      <div class="panel-head"><div><h3>🚫 No-spend challenge</h3><p>Choose a period and build mindful spending habits</p></div></div>
+      <form id="challengeForm" class="planner-form">
+        <div class="form-two">
+          <label>Start date<input id="challengeStart" type="date" required></label>
+          <label>End date<input id="challengeEnd" type="date" required></label>
+        </div>
+        <label>Target no-spend days<input id="challengeDays" type="number" min="1" max="366" required placeholder="e.g. 10"></label>
+        <button class="primary-btn full" type="submit">Start challenge</button>
+      </form>
+      <div id="challengeStatus" class="planner-total">No active challenge yet.</div>
+    </article>
+
+    <article class="panel planner-card planner-assistant">
+      <div class="panel-head"><div><h3>🤖 AI Financial Assistant</h3><p>Ask for a summary based on your SpendSmart records</p></div></div>
+      <form id="assistantForm" class="planner-form">
+        <label>Your question<textarea id="assistantQuestion" rows="3" maxlength="500" required placeholder="How can I reduce my spending this month?"></textarea></label>
+        <button class="primary-btn full" type="submit">Ask SpendSmart assistant</button>
+      </form>
+      <div id="assistantAnswer" class="assistant-answer">Your AI-powered financial assistant understands your questions and provides personalized financial guidance using your income, expenses, savings and budget. Ask anything about managing your money.</div>
+    </article>
+
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- Add Expense Modal -->
+<div class="modal-backdrop" id="expenseModal">
+  <div class="modal">
+    <button class="modal-close" data-close>×</button>
+    <div class="modal-icon">＋</div>
+    <p class="eyebrow">NEW TRANSACTION</p>
+    <h2>Add an expense</h2>
+    <p class="modal-sub">Record it now so your dashboard stays accurate.</p>
+
+    <form id="expenseForm">
+      <label>
+        Amount (₹)
+        <input id="amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 250">
+      </label>
+
+      <label>
+        Category
+        <select id="category" required></select>
+      </label>
+
+      <label id="otherNameWrap" class="other-name-field" hidden>
+        What is this expense called?
+        <input id="otherName" list="otherNameSuggestions" maxlength="60" placeholder="e.g. Photocopy, haircut, repair">
+        <datalist id="otherNameSuggestions"></datalist>
+        <small>Previously used names will appear as suggestions.</small>
+      </label>
+
+      <label>
+        Date
+        <input id="date" type="date" required>
+      </label>
+
+      <label>
+        Additional note
+        <span class="optional-label">(optional)</span>
+        <input id="note" maxlength="120" placeholder="e.g. Paid at college canteen">
+      </label>
+
+      <button class="primary-btn full" type="submit">Save expense</button>
+    </form>
+  </div>
+</div>
+
+<!-- Budget Modal -->
+<div class="modal-backdrop" id="budgetModal">
+  <div class="modal">
+    <button class="modal-close" data-close>×</button>
+    <div class="modal-icon budget">₹</div>
+    <p class="eyebrow">MONTHLY PLAN</p>
+    <h2>Set your budget</h2>
+    <p class="modal-sub">Choose the amount you want to manage this month.</p>
+
+    <form id="budgetForm">
+      <label>
+        Monthly budget (₹)
+        <input id="budgetInput" type="number" min="0" step="1" required placeholder="10000">
+      </label>
+      <button class="primary-btn full" type="submit">Save budget</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='planner.js') }}"></script>
+</body>
+</html>

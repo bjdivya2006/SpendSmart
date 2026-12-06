@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ 'Create account' if mode == 'register' else 'Sign in' }} · SpendSmart</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+  <div class="auth-layout">
+    <section class="auth-story">
+      <div class="brand brand-light">
+        <div class="brand-mark">₹</div>
+        <div><strong>SpendSmart</strong><span>Student Finance, made simple</span></div>
+      </div>
+      <div class="story-copy">
+        <span class="hero-tag">YOUR MONEY. YOUR PLAN.</span>
+        <h1>Small expenses.<br><em>Big picture.</em></h1>
+        <p>Build smarter money habits, see where every rupee goes, and keep your student goals on track.</p>
+      </div>
+      <div class="story-points">
+        <div><b>01</b><span>Track daily spending</span></div>
+        <div><b>02</b><span>Understand monthly patterns</span></div>
+        <div><b>03</b><span>Plan for the year ahead</span></div>
+      </div>
+      <div class="auth-orbit orbit-one">₹</div>
+      <div class="auth-orbit orbit-two">✦</div>
+    </section>
+
+    <section class="auth-form-side">
+      <div class="auth-form-wrap">
+        <div class="auth-mobile-brand">
+          <div class="brand-mark">₹</div><strong>SpendSmart</strong>
+        </div>
+
+        <p class="eyebrow">{{ 'GET STARTED' if mode == 'register' else 'WELCOME BACK' }}</p>
+        <h2>{{ 'Create your account' if mode == 'register' else 'Sign in to SpendSmart' }}</h2>
+        <p class="auth-sub">
+          {{ 'Your personal finance dashboard starts here.' if mode == 'register' else 'Pick up where you left off and keep your finances in view.' }}
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% if mode == 'register' %}
+          <form method="post" class="auth-form">
+            <label>Full name
+              <input name="full_name" autocomplete="name" required placeholder="Your name">
+            </label>
+            <label>Username
+              <input name="username" autocomplete="username" required minlength="3" maxlength="24" placeholder="e.g. divya_26">
+              <small>3–24 characters; letters, numbers, dot, underscore or hyphen.</small>
+            </label>
+            <label>Email address
+              <input name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            </label>
+            <label>Password
+              <input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+            </label>
+            <button class="primary-btn full auth-submit" type="submit">Create account <span>→</span></button>
+          </form>
+          <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+        {% else %}
+          <form method="post" class="auth-form">
+            <label>Username or email
+              <input name="identity" autocomplete="username" required placeholder="Enter your username or email">
+            </label>
+            <label>Password
+              <input name="password" type="password" autocomplete="current-password" required placeholder="Your password">
+            </label>
+            <button class="primary-btn full auth-submit" type="submit">Sign in <span>→</span></button>
+          </form>
+          <p class="forgot-link"><a href="{{ url_for('forgot_password') }}">Forgot Password?</a></p>
+          <p class="auth-switch">New to SpendSmart? <a href="{{ url_for('register') }}">Create an account</a></p>
+        {% endif %}
+
+        <p class="auth-footnote">🔒 Your transactions are kept separate from other accounts on this device.</p>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
